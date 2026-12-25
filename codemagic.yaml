@@ -13,7 +13,7 @@ workflows:
       - &paketler
         name: Paketleri kur
         script: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          if [ -f package-lock.json ]; then npm ci --legacy-peer-deps; else npm install --legacy-peer-deps; fi
       - &hazirla
         name: Oyunu uygulamaya koy
         script: npm run ios
