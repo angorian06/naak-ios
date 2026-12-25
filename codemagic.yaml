@@ -12,7 +12,8 @@ workflows:
     scripts:
       - &paketler
         name: Paketleri kur
-        script: npm ci
+        script: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
       - &hazirla
         name: Oyunu uygulamaya koy
         script: npm run ios
