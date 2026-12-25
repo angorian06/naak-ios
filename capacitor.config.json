@@ -1,0 +1,7 @@
+{
+  "appId": "com.kaan.naak",
+  "appName": "Naak",
+  "webDir": "www",
+  "backgroundColor": "#241d38",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }
+}

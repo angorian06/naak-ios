@@ -1,0 +1,54 @@
+# 1) deneme   : Apple hesabı gerekmez. Uygulama derleniyor mu diye bakar (iPhone simülatörü için).
+# 2) testflight: İmzalı paketi yapar ve TestFlight'a yükler. Apple Developer hesabı ve
+#                Codemagic'te "naak_anahtar" adıyla eklenmiş App Store Connect anahtarı gerekir.
+workflows:
+  deneme:
+    name: Naak deneme derlemesi
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment: &ortam
+      node: 22
+      xcode: latest
+    scripts:
+      - &paketler
+        name: Paketleri kur
+        script: npm ci
+      - &hazirla
+        name: Oyunu uygulamaya koy
+        script: npm run ios
+      - name: Simülatör için derle
+        script: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+    artifacts:
+      - build/Build/Products/Debug-iphonesimulator/App.app
+
+  testflight:
+    name: Naak TestFlight
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: naak_anahtar
+    environment:
+      <<: *ortam
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.kaan.naak
+    scripts:
+      - *paketler
+      - *hazirla
+      - name: Yapım numarasını ver
+        script: sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $PROJECT_BUILD_NUMBER;/" ios/App/App.xcodeproj/project.pbxproj
+      - name: İmza ayarı
+        script: xcode-project use-profiles
+      - name: iPhone paketini derle
+        script: xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false # yükler; kendi iPhone'unda iç testçi olarak hemen açılır
+        submit_to_app_store: false

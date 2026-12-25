@@ -1,0 +1,6 @@
+{
+  "name": "Naak",
+  "description": "8x8 tahtada sıra tabanlı, çizgi roman tarzında 3D hayvan savaşı oyunu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

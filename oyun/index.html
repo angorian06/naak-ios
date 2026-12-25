@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Naak</title>
+<meta name="claude:search" content="Naak, satranç tahtası üzerinde oynanan sıra tabanlı bir hayvan savaşı strateji oyunudur. Oyuncu 8 hayvan seçer, dizer ve bilgisayara ya da aynı cihazdaki ikinci oyuncuya karşı oynar. Çizgi roman tarzında, animasyonlu 46 hayvan var. Turn-based animal tactics board game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--paper:#f7efdc;--ink:#1c2a24;--soft:#5a675d;--moss:#1d4a40;--deep:#12342d;--gold:#f3b43a;--p0:#2f6fe0;--p1:#d9432a;--line:#dccfb0;
+--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#241d38;color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+h1,h2,h3,button,.num{font-family:"Baloo 2",Nunito,system-ui,sans-serif}h1,h2,h3,p{margin:0}
+button{font-weight:800;font-size:17px;line-height:1.15;min-height:46px;padding:8px 18px;border:0;border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #cbbd99}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #cbbd99}
+button.go{background:var(--gold);box-shadow:0 3px 0 #b87c12}button.on{background:var(--ink);color:#fff;box-shadow:0 3px 0 #000}
+button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#labs{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.scr{position:fixed;inset:0;overflow-y:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#who2{display:grid!important;grid-auto-flow:column;grid-auto-columns:max-content;grid-template-rows:auto auto;gap:6px;left:0;right:0;padding:0 12px 6px;max-height:none!important;overflow-x:auto;overflow-y:hidden;justify-content:start;scrollbar-width:none}#who2 button{white-space:nowrap;width:auto;min-width:max-content}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Oyun tahtası"></canvas>
+<div id="labs"></div>
+
+<style>
+#home{display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(22px + var(--t)) 16px calc(22px + var(--b));color:#fff;background:linear-gradient(#1b1430cc,#1b143000 32%,#1b143000 52%,#1b1430e6);pointer-events:none}
+#home>*{pointer-events:auto}
+#home h1{font-size:clamp(64px,15vw,120px);line-height:.85;font-weight:800;text-shadow:0 5px 0 #0c241f}
+#home p{font-size:18px;font-weight:700;margin-top:10px}
+@media(min-width:860px) and (min-aspect-ratio:11/10){#home{align-items:flex-start;text-align:left;justify-content:center;gap:34px;padding-left:max(5vw,24px);background:linear-gradient(90deg,#1b1430e6,#1b143099 34%,#1b143000 56%)}#home .menu{width:360px}#home p{max-width:360px}}
+.menu{display:grid;gap:12px;width:min(440px,100%)}.menu button{min-height:54px;font-size:20px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.seg.two{grid-template-columns:1fr 1fr}.seg button{min-height:46px;font-size:17px}
+</style>
+<div id="yuk" role="status" hidden><b>Hayvanlar geliyor</b></div>
+<section id="home" class="scr">
+  <div><h1>Naak</h1><p id="lead">8 hayvan seç, tahtaya diz, rakibini alt et.</p></div>
+  <div class="menu" id="menu">
+    <button id="resume" class="go" hidden>Maça devam et</button>
+    <button id="vsai" class="go">Bilgisayara karşı</button>
+    <div class="seg" id="lvl" role="group" aria-label="Zorluk"><button data-l="kolay">Kolay</button><button data-l="orta">Orta</button><button data-l="zor">Zor</button></div>
+    <button id="vs2">Aynı cihazda 2 kişi</button>
+    <button id="lookb">Hayvanları yakından incele</button>
+    <button id="how">Nasıl oynanır</button>
+  </div>
+</section>
+
+<style>
+#pick{background:var(--paper);padding:calc(18px + var(--t)) 0 0}
+#pick .in{max-width:1180px;margin:auto;padding:0 16px 110px}
+#pick h2{font-size:clamp(28px,5vw,40px);line-height:1.05}
+#pick .in>p{color:var(--soft);margin-top:4px}
+.cls{margin-top:22px}.cls h3{font-size:22px;line-height:1.1}.cls>p{color:var(--soft);font-size:15px;margin-bottom:10px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px;border-radius:16px;font:500 15px/1.35 Nunito,sans-serif;box-shadow:inset 0 0 0 2px var(--line);background:#fffaf0}
+.card:active{transform:none;box-shadow:inset 0 0 0 2px var(--line)}
+.card img{width:112px;height:112px;border-radius:12px;background:var(--moss)}
+.card b{display:block;font:800 19px/1.1 "Baloo 2",sans-serif}.card u{text-decoration:none;font-size:14px;background:var(--gold);border-radius:7px;padding:2px 7px 1px;white-space:nowrap;margin-left:4px}.pre i{font-style:normal;color:#c9f58d;display:block;font-size:.85em;text-align:center}.foot button{flex:none}.card em{font-style:normal;font-weight:800}.card .st{color:var(--soft);font-weight:700;font-size:14px;margin:2px 0 4px;display:block}
+.card[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--who);background:#fff}.card[aria-pressed=true] img{background:var(--who)}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:12px 16px calc(12px + var(--b));display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.foot .num{font-size:22px;font-weight:800;margin-right:auto}.foot button{box-shadow:none}
+@media(max-width:940px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.cards{grid-template-columns:minmax(0,1fr)}.card{grid-template-columns:88px minmax(0,1fr)}.card img{width:88px;height:88px}.foot{gap:8px;flex-wrap:nowrap}.foot .num{font-size:18px}.foot button{padding:8px 12px;font-size:16px}}
+</style>
+<section id="pick" class="scr" hidden>
+  <div class="in"><h2 id="ptitle"></h2><p>8 hayvan seç, toplam en fazla 24 puan. Aynı sınıftan en fazla 3 tane olabilir.</p><div id="roster"></div></div>
+  <div class="foot"><span class="num" id="pcount"></span><button id="pback">Geri</button><button id="prand">Rastgele</button><button id="pnext" class="go">Devam</button></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#top{position:absolute;top:calc(10px + var(--t));left:10px;right:10px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#hud button,#panel{pointer-events:auto}
+#who{background:var(--who,var(--ink));color:#fff;border-radius:12px;padding:6px 16px;text-align:center;font:800 18px/1.15 "Baloo 2",sans-serif}
+#who small{display:block;font:700 14px/1.2 Nunito,sans-serif}
+#panel{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--b));width:min(680px,calc(100% - 20px));background:var(--paper);border-radius:18px;padding:12px;box-shadow:0 8px 24px #0006}
+#info{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;min-height:76px}
+#info.txt{grid-template-columns:1fr;text-align:center;color:var(--soft);font-weight:700}
+#info img{width:76px;height:76px;border-radius:12px;background:var(--who)}
+#info b{font:800 20px/1.1 "Baloo 2",sans-serif}#info p{font-size:15px;line-height:1.3}#info .s{color:var(--soft);font-weight:700}#info .z{color:#a4331d;font-weight:800}
+#acts{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:8px;margin-top:10px}#acts button{padding:6px 8px;font-size:16px}
+#acts.two{grid-template-columns:1fr 1fr}
+.lab{position:absolute;left:0;top:0;width:44px;margin-left:-22px;will-change:transform}
+.hp{height:7px;border-radius:4px;background:#0b1f1ad9;padding:1.5px}.hp i{display:block;height:100%;border-radius:3px;background:var(--who)}
+.pips{display:flex;gap:2px;justify-content:center;margin-top:2px}.pips i{width:9px;height:9px;border-radius:50%;border:1.5px solid #fff}
+.pre{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-3px);background:#a4231a;color:#fff;font:800 16px/1 "Baloo 2",sans-serif;padding:5px 7px 3px;border-radius:8px;white-space:nowrap}
+.pre.k{background:#111}
+.pop{position:absolute;left:0;top:0;font:800 24px/1 "Baloo 2",sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;white-space:nowrap}
+@media(min-width:900px) and (min-aspect-ratio:11/10){#panel{width:min(1080px,calc(100% - 20px));display:flex;gap:16px;align-items:center;padding:10px 12px}#info{flex:1;min-width:0;min-height:60px;grid-template-columns:60px minmax(0,1fr)}#info img{width:60px;height:60px}#acts{width:520px;margin:0;flex:none}}
+@media(max-width:520px){.lab{width:32px;margin-left:-16px}.pre{font-size:14px;padding:4px 5px 2px}#acts button{font-size:15px;min-height:48px}.pips i{width:7px;height:7px;border-width:1px}.pop{font-size:20px}#info{grid-template-columns:60px minmax(0,1fr)}#info img{width:60px;height:60px}}
+</style>
+<section id="hud" hidden>
+  <div id="top"><button id="quit">Menü</button><div id="who" aria-live="polite"></div><button id="hhow" aria-label="Nasıl oynanır">Kurallar</button></div>
+  <div id="panel"><div id="info"></div><div id="acts"></div></div>
+</section>
+
+<style>
+#look{position:fixed;inset:0;pointer-events:none}#look>*{pointer-events:auto}#lookx{position:absolute;top:calc(12px + var(--t));left:12px}
+#yuk{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#f4ecd8cc;color:#1f2a27}#yuk[hidden]{display:none}#yuk b{background:#fffaf0;padding:14px 22px;border-radius:14px;box-shadow:0 3px 0 #0002;font-size:18px}#who2{position:absolute;left:12px;top:calc(70px + var(--t));display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 330px);overflow-y:auto;padding-bottom:4px}#clips{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--b));width:min(620px,calc(100% - 24px));display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#clips button{padding:6px}
+</style>
+<section id="look" hidden><button id="lookx">Menü</button><div id="who2" role="group" aria-label="Hayvan"></div><div id="clips"><button data-c="Idle">Bekleme</button><button data-c="Walk">Yürüme</button><button data-c="Attack">Saldırı</button><button data-c="Roar">Kükreme</button><button data-c="Guard">Savunma</button><button data-c="Block">Darbeyi karşılama</button><button data-c="Hit">Darbe alma</button><button data-c="Death">Ölme</button><button data-c="Spawn">Doğma</button></div></section>
+
+<style>
+.dlg{position:fixed;inset:0;background:#0c241fb8;display:grid;place-items:center;padding:16px;overflow:auto}
+.box{background:var(--paper);border-radius:20px;padding:22px;width:min(600px,100%)}.box h2{font-size:34px;line-height:1.05;margin-bottom:8px}
+.box ul{margin:0 0 16px;padding-left:20px}.box li{margin:5px 0}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.beat{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 4px}.beat b{font-family:"Baloo 2",sans-serif}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
+@media (min-width:640px){#clips{grid-template-columns:repeat(5,1fr);width:min(860px,94vw)}}
+#clips [hidden]{display:none}
+#who2{flex-flow:row wrap;left:12px;right:12px;gap:6px;max-height:138px}#who2 button{font-size:14px;min-height:40px;padding:6px 12px}
+</style>
+<div id="help" class="dlg" role="dialog" aria-modal="true" aria-labelledby="hh" hidden><div class="box"><h2 id="hh">Nasıl oynanır</h2>
+<ul><li>Her turda 2 farklı hayvan oynatırsın. Başlayan taraf ilk turda 1 hayvan oynatır.</li>
+<li>Her hayvan önce yürür, sonra saldırır, yeteneğini kullanır ya da savunur. Saldırı bitişik kareye yapılır.</li>
+<li>Hasar eşleşmeye göre değişir: ağırlık, silah, deri, çeviklik ve doğadaki av ilişkisi sayılır. Hayvanını seçince rakiplere vereceğin hasar ve nedeni görünür.</li>
+<li>Savunan hayvan, sırası yeniden gelene kadar hasarın %20 ile %80 arasını keser. Kalın derili olan çok, küçük olan az keser.</li>
+<li>Güçlü hayvan çok puan tutar. Takımın 24 puanı geçemez.</li>
+<li>Uçanlar öteki hayvanların üstünden geçer. Zehirlilerin ısırığı hafiftir, zehirleri 3-5 tur can götürür. Yeniden ısırmak süreyi baştan başlatır.</li>
+<li>Tüm rakipleri yenen kazanır. 30 tur dolarsa can yüzdesi yüksek olan kazanır.</li>
+<li>Tahtayı sürükleyerek döndür, iki parmakla veya tekerlekle yakınlaştır.</li></ul>
+<div class="key" id="key"></div>
+<div class="row"><button id="hclose" class="go">Tamam</button></div></div></div>
+<div id="end" class="dlg" role="dialog" aria-modal="true" aria-labelledby="etitle" hidden><div class="box"><h2 id="etitle"></h2><p id="etext"></p><div class="row"><button id="again" class="go">Aynı takımlarla yeniden</button><button id="newt">Yeni takım seç</button><button id="ehome">Ana menü</button></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="matris.js"></script>
+<script src="engine.js"></script>
+<script src="ai.js"></script>
+<script src="comic.js"></script>
+<script src="figures.js"></script>
+<script src="world.js"></script>
+<script src="yuz.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
