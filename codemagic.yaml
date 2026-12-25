@@ -1,6 +1,6 @@
 # 1) deneme   : Apple hesabı gerekmez. Uygulama derleniyor mu diye bakar (iPhone simülatörü için).
 # 2) testflight: İmzalı paketi yapar ve TestFlight'a yükler. Apple Developer hesabı ve
-#                Codemagic'te "naak_anahtar" adıyla eklenmiş App Store Connect anahtarı gerekir.
+#                Codemagic'te "codemagic" adıyla eklenmiş App Store Connect anahtarı gerekir.
 workflows:
   deneme:
     name: Naak deneme derlemesi
@@ -30,7 +30,7 @@ workflows:
     max_build_duration: 45
     instance_type: mac_mini_m2
     integrations:
-      app_store_connect: naak_anahtar
+      app_store_connect: codemagic
     environment:
       <<: *ortam
       ios_signing:
