@@ -23,6 +23,27 @@
       lookb: "Hayvanları yakından incele",
       how: "Nasıl oynanır",
       langLabel: "Dil",
+      soundOn: "Ses Açık",
+      soundOff: "Ses Kapalı",
+      soundAria: "Ses efektlerini aç veya kapat",
+      venueLabel: "Mekan",
+      venuePickTitle: "Mekan seç (10 mekan)",
+      venuePickSub: "İstediğin mekanı seç ya da her maçta rastgele gelsin.",
+      venueRand: "Rastgele",
+      venuePrev: "Önceki mekan",
+      venueNext: "Sonraki mekan",
+      privacy: "Gizlilik Politikası",
+      support: "Destek",
+      privacyBody: [
+        "Naak hiçbir kişisel veri toplamaz, saklamaz veya üçüncü taraflarla paylaşmaz.",
+        "Uygulama tamamen çevrimdışı çalışır; reklam, analiz aracı, takipçi veya hesap kaydı içermez.",
+        "Yalnızca dil tercihi, ses ayarı ve yarım kalan maç durumu cihazınızda yerel olarak saklanır. Uygulamayı sildiğinizde bu veriler de silinir."
+      ],
+      supportBody: [
+        "Oyun kuralları için ana menüdeki «Nasıl oynanır» bölümüne göz atabilir, maç sırasında üstteki «Kurallar» butonunu kullanabilirsin.",
+        "Hata bildirimi, öneri veya destek talepleri için geliştiriciyle doğrudan e-posta üzerinden iletişime geçebilirsin:"
+      ],
+      contactLabel: "İletişim:",
       pickSub: "8 hayvan seç, toplam en fazla 24 puan. Aynı sınıftan en fazla 3 tane olabilir.",
       pickTitleAi: "Takımını seç",
       pickTitleLocal: "{0} takımı seçiyor",
@@ -53,6 +74,11 @@
       ability: "Yetenek",
       alwaysOn: "Hep etkin",
       abilityCd: "{0} ({1} tur)",
+      abilityPassive: "Hep etkin (pasif)",
+      abilityLocked: "Yeteneği kilitli",
+      abilityCdWait: "{0} tur sonra hazır",
+      abilityNoTarget: "Menzilde uygun hedef yok",
+      abilityReady: "Kullanıma hazır",
       copyPrefix: "Taklit: ",
       defend: "Savun",
       defendPop: "Savunma",
@@ -116,6 +142,27 @@
       lookb: "Inspect animals up close",
       how: "How to play",
       langLabel: "Language",
+      soundOn: "Sound On",
+      soundOff: "Sound Off",
+      soundAria: "Toggle sound effects",
+      venueLabel: "Arena",
+      venuePickTitle: "Choose arena (10 venues)",
+      venuePickSub: "Pick your favorite arena or choose Random for a new one every match.",
+      venueRand: "Random",
+      venuePrev: "Previous arena",
+      venueNext: "Next arena",
+      privacy: "Privacy Policy",
+      support: "Support",
+      privacyBody: [
+        "Naak does not collect, store, or share any personal data with third parties.",
+        "The app works completely offline and contains no ads, analytics, trackers, or user accounts.",
+        "Only your language preference, sound toggle, and in-progress match state are saved locally on your device. Deleting the app removes this data."
+      ],
+      supportBody: [
+        "For game rules, tap \"How to play\" on the main menu or \"Rules\" during a match.",
+        "For bug reports, feedback, or support inquiries, you can contact the developer directly by email:"
+      ],
+      contactLabel: "Contact:",
       pickSub: "Choose 8 animals, up to 24 points total. Maximum 3 from the same class.",
       pickTitleAi: "Build your team",
       pickTitleLocal: "{0} is choosing a team",
@@ -146,6 +193,11 @@
       ability: "Ability",
       alwaysOn: "Passive",
       abilityCd: "{0} ({1}t)",
+      abilityPassive: "Always active (passive)",
+      abilityLocked: "Ability locked",
+      abilityCdWait: "Ready in {0} turn(s)",
+      abilityNoTarget: "No valid target in range",
+      abilityReady: "Ready to use",
       copyPrefix: "Mimic: ",
       defend: "Defend",
       defendPop: "Defend",
@@ -200,6 +252,33 @@
   };
 
   const CLS_EN = { dev: "Titan", yirtici: "Predator", cevik: "Agile", ucan: "Flyer", zehirli: "Venomous" };
+
+  const VENUES_TR = {
+    rand: "Rastgele",
+    avlu: "Akşam Avlusu",
+    savana: "Altın Savana",
+    buzul: "Kutup Buzulu",
+    orman: "Zümrüt Orman",
+    col: "Kızıl Çöl",
+    yanardag: "Volkan Krateri",
+    tapinak: "Kiraz Tapınağı",
+    bataklik: "Sisli Bataklık",
+    kanyon: "Kızıl Kanyon",
+    harabe: "Antik Mermer"
+  };
+  const VENUES_EN = {
+    rand: "Random",
+    avlu: "Twilight Courtyard",
+    savana: "Golden Savanna",
+    buzul: "Arctic Glacier",
+    orman: "Emerald Jungle",
+    col: "Crimson Desert",
+    yanardag: "Volcano Crater",
+    tapinak: "Sakura Shrine",
+    bataklik: "Misty Bayou",
+    kanyon: "Red Canyon",
+    harabe: "Marble Acropolis"
+  };
 
   const PIP_EN = {
     poison: "Poisoned",
@@ -401,6 +480,15 @@
     setText("again", "again");
     setText("newt", "newt");
     setText("ehome", "ehome");
+    setText("bpriv", "privacy");
+    setText("bsup", "support");
+    setText("lclose", "ok");
+    setText("vtitle", "venuePickTitle");
+    setText("vsub", "venuePickSub");
+    setText("vclose", "ok");
+    const vp = $("vprev"); if (vp) vp.setAttribute("aria-label", t("venuePrev"));
+    const vn = $("vnext"); if (vn) vn.setAttribute("aria-label", t("venueNext"));
+    const vbar = $("vbar"); if (vbar) vbar.setAttribute("aria-label", t("venueLabel"));
     const cv = $("cv"); if (cv) cv.setAttribute("aria-label", t("boardAria"));
     const lvl = $("lvl");
     if (lvl) {
@@ -410,7 +498,7 @@
     const langEl = $("lang");
     if (langEl) {
       langEl.setAttribute("aria-label", t("langLabel"));
-      langEl.querySelectorAll("button").forEach(b => {
+      langEl.querySelectorAll("button[data-lang]").forEach(b => {
         const on = b.dataset.lang === L;
         b.className = on ? "on" : "";
         b.setAttribute("aria-pressed", on);
@@ -429,5 +517,9 @@
     if (yuk && yuk.firstElementChild && !/\d+\/\d+/.test(yuk.firstElementChild.textContent)) yuk.firstElementChild.textContent = t("loading");
   }
 
-  root.NaakDil = { lang: () => L, set, t, cls, animal, roar, pip, status, why, endReason, applyDom };
+  function venue(id) {
+    return (L === "en" ? VENUES_EN[id] : VENUES_TR[id]) || id;
+  }
+
+  root.NaakDil = { lang: () => L, set, t, cls, animal, roar, pip, status, why, endReason, venue, applyDom };
 })(typeof globalThis !== "undefined" ? globalThis : window);

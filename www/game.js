@@ -1,6 +1,6 @@
 /* Naak sahne ve arayüz. Kurallar engine.js içinde; burası yalnızca gösterir ve hamle gönderir. */
 {
-const $ = id => document.getElementById(id), K = Naak, A = K.ANIMALS, C = K.CLASSES;
+const $ = id => document.getElementById(id), K = Naak, A = K.ANIMALS, C = K.CLASSES, D = NaakDil, Snd = window.NaakSes;
 const T = window.THREE, calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const COL = ["#2f6fe0", "#d9432a"];
 const PIP = { poison: ["#58b32c", "Zehirli"], held: ["#8b5a2b", "Kilitli"], weak: ["#9b59d0", "Zayıf"], lock: ["#f3b43a", "Yeteneği kapalı"], defend: ["#ffffff", "Savunmada"], hide: ["#1c2a24", "Gizli"], dodge: ["#8fd0ff", "İlk saldırı ıskalar"], slow: ["#6f8f3a", "Yavaş"], rage: ["#ff7a3c", "Güçlü"], bleed: ["#c4201b", "Kanıyor"] };
@@ -11,7 +11,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 /* ---------- sahne ---------- */
 let gl;
 try { gl = new T.WebGLRenderer({ canvas: $("cv"), antialias: true, alpha: true }); }
-catch (e) { $("lead").textContent = "Bu tarayıcı 3D görüntüyü açamadı. Güncel bir tarayıcıda dene."; $("menu").hidden = true; throw e; }
+catch (e) { D.applyDom(); $("lead").textContent = D.t("webglErr"); $("menu").hidden = true; throw e; }
 gl.outputEncoding = T.sRGBEncoding; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
 const lin = c => new T.Color(c).convertSRGBToLinear();
 const std = (c, r = .8) => new T.MeshStandardMaterial({ color: lin(c), roughness: r });
@@ -82,10 +82,10 @@ function mark(kind, x, y) {
 }
 const mine = () => G.stage === "play" && G.S.winner === null && !busy && (G.mode === "local" || G.S.turn === 0);
 const why = [];   // seçili hayvanın hedefleri: [hedef, hasar, sonraki zehir]
-const stat = k => { const z = NaakM.Z[k]; return z ? `ısırık ${A[k].atk}, zehir ${z.n} tur × ${z.d}` : `saldırı ${A[k].atk}`; };
+const stat = k => { const z = NaakM.Z[k]; return z ? D.t("biteStat", A[k].atk, z.n, z.d) : D.t("atkStat", A[k].atk); };
 function reason(u, [t, d, z]) { // en belirleyici neden
   const w = NaakM.why(u.type, t.type).sort((a, b) => Math.abs(Math.log(b[1])) - Math.abs(Math.log(a[1])))[0];
-  return `<strong>${A[t.type].name}:</strong> ${d} hasar${z ? ` + ${z} ${u.type === "yarasa" ? "kanama" : "zehir"}` : ""}${w ? ". " + w[0] : ""}${t.defend ? `, savunuyor` : ""}`;
+  return `<strong>${D.animal(t.type).name}:</strong> ${D.t("dmg", d)}${z ? ` + ${z} ${D.t(u.type === "yarasa" ? "bleedWord" : "poisonWord")}` : ""}${w ? ". " + D.why(w[0]) : ""}${t.defend ? D.t("defendingNote") : ""}`;
 }
 function refresh() {
   why.length = 0;
@@ -93,7 +93,7 @@ function refresh() {
   if (G.stage === "place") { for (let x = 0; x < 8; x++) for (const y of G.who ? [0, 1] : [6, 7]) mark(spot && spot.x === x && spot.y === y ? "sel" : "zone", x, y); return panel(); }
   if (G.stage !== "play") return;
   const S = G.S, u = sel !== null && S.units[sel];
-  const pre = (t, d) => { const z = K.after(S, u, t); why.push([t, d, z]); const e = document.createElement("span"); e.className = d >= t.hp ? "pre k" : "pre"; e.textContent = d >= t.hp ? "Yener" : "−" + d; if (z && d < t.hp) { const q = document.createElement("i"); q.textContent = "+" + z; e.append(q); } V[t.id].el.append(e); mark("hit", t.x, t.y); };
+  const pre = (t, d) => { const z = K.after(S, u, t); why.push([t, d, z]); const e = document.createElement("span"); e.className = d >= t.hp ? "pre k" : "pre"; e.textContent = d >= t.hp ? D.t("kills") : "−" + d; if (z && d < t.hp) { const q = document.createElement("i"); q.textContent = "+" + z; e.append(q); } V[t.id].el.append(e); mark("hit", t.x, t.y); };
   if (mine()) for (const v of S.units) if (v.hp > 0 && K.canUse(S, v)) mark("free", v.x, v.y);
   if (u && u.hp > 0) {
     mark("sel", u.x, u.y);
@@ -110,30 +110,30 @@ function refresh() {
 }
 
 /* ---------- alt panel ---------- */
-const name = o => G.mode === "ai" ? (o ? "Bilgisayar" : "Sen") : (o ? "Kırmızı" : "Mavi");
+const name = o => G.mode === "ai" ? (o ? D.t("aiName") : D.t("youName")) : (o ? D.t("redName") : D.t("blueName"));
 function btn(text, f, cls, off) { const b = document.createElement("button"); b.textContent = text; b.className = cls || ""; b.disabled = !!off; b.onclick = f; return b; }
 function panel() {
   const I = $("info"), B = $("acts"), w = $("who"); I.className = ""; B.className = ""; B.replaceChildren(); I.style.minHeight = "";
   const say = t => { I.className = "txt"; I.textContent = t; };
   if (G.stage === "place") {
-    w.style.setProperty("--who", COL[G.who]); w.innerHTML = `Diziliş<small>${name(G.who)}</small>`;
-    say(spot ? "Şimdi gideceği kareye dokun." : "Yerini değiştirmek istediğin hayvana dokun."); B.className = "two";
-    B.append(btn("Sıfırla", () => { G.spots[G.who] = null; startPlace(G.who); }), btn("Hazırım", placed, "go")); return;
+    w.style.setProperty("--who", COL[G.who]); w.innerHTML = `${D.t("placeTitle")}<small>${name(G.who)}</small>`;
+    say(spot ? D.t("placePickTarget") : D.t("placePickUnit")); B.className = "two";
+    B.append(btn(D.t("reset"), () => { G.spots[G.who] = null; startPlace(G.who); }), btn(D.t("ready"), placed, "go")); return;
   }
   const S = G.S; if (!S) return; const u = sel !== null && S.units[sel], me = mine(), left = Math.max(0, S.slots - K.touched(S).length);
-  w.style.setProperty("--who", COL[S.turn]); w.innerHTML = `${G.mode === "ai" && !S.turn ? "Sıra sende" : "Sıra: " + name(S.turn)}<small>Tur ${S.round}/${K.MAX_ROUND}, ${left} hak</small>`;
+  w.style.setProperty("--who", COL[S.turn]); w.innerHTML = `${G.mode === "ai" && !S.turn ? D.t("yourTurn") : D.t("turnOf", name(S.turn))}<small>${D.t("roundLeft", S.round, K.MAX_ROUND, left)}</small>`;
   if (u && u.hp > 0) {
-    const a = A[u.type], st = Object.keys(PIP).filter(k => u[k]).map(k => PIP[k][1]).join(", ");
+    const a = D.animal(u.type), st = Object.keys(PIP).filter(k => u[k]).map(k => D.pip(k, PIP[k][1])).join(", ");
     I.style.setProperty("--who", COL[u.owner]);
-    I.innerHTML = `<img alt="" src="${thumbs[u.type]}"><div><b>${a.name}</b> <span class="s">${C[a.cls].name}, can ${u.hp}/${u.max}, ${stat(u.type)}</span>${why.length ? `<p>${why.slice(0, 3).map(q => reason(u, q)).join("<br>")}</p>` : `<p><strong>${a.ability}:</strong> ${a.desc}</p>`}${st ? `<p class="z">${st}</p>` : ""}</div>`;
-  } else say(!me ? (G.mode === "ai" && S.turn ? "Bilgisayar oynuyor." : "") : left ? "Beyaz halkalı hayvanlarından birini seç." : "Yürüyen hayvanınla eylem yap ya da turu bitir.");
-  const own = u && u.owner === S.turn && me && K.canUse(S, u), a = u && A[u.type], op = own ? K.abilityOptions(S, u) : [];
-  const label = !own ? "Yetenek" : a.kind === "passive" ? "Hep etkin" : u.cd > 0 ? `${a.ability} (${u.cd} tur)` : a.kind === "copy" && S.last ? "Taklit: " + A[S.last].ability : a.ability;
+    I.innerHTML = `<img alt="" src="${thumbs[u.type]}"><div><b>${a.name}</b> <span class="s">${D.cls(a.cls)}, ${D.t("hpInline", u.hp, u.max)}, ${stat(u.type)}</span>${why.length ? `<p>${why.slice(0, 3).map(q => reason(u, q)).join("<br>")}</p>` : `<p><strong>${a.ability}:</strong> ${a.desc}</p>`}${st ? `<p class="z">${st}</p>` : ""}</div>`;
+  } else say(!me ? (G.mode === "ai" && S.turn ? D.t("aiPlaying") : "") : left ? D.t("pickWhiteRing") : D.t("actOrEnd"));
+  const own = u && u.owner === S.turn && me && K.canUse(S, u), a = u && D.animal(u.type), op = own ? K.abilityOptions(S, u) : [];
+  const label = !own ? D.t("ability") : a.kind === "passive" ? D.t("alwaysOn") : u.cd > 0 ? D.t("abilityCd", a.ability, u.cd) : a.kind === "copy" && S.last ? D.t("copyPrefix") + D.animal(S.last).ability : a.ability;
   B.append(
     btn(label, () => { if (op[0] && op[0].x === undefined && op[0].unit === undefined) return act({ k: "ability", id: u.id }); abil = !abil; carry = null; if (abil && op[0].unit !== undefined && op[0].x !== undefined) { const us = [...new Set(op.map(o => o.unit))]; if (us.length === 1) carry = us[0]; } refresh(); }, abil ? "on" : "", !op.length),
-    btn("Savun", () => act({ k: "defend", id: u.id }), "", !own),
-    btn("Geri al", () => { G.S = undo.S; sel = undo.sel; undo = null; abil = false; buildUnits(G.S.units); save(); refresh(); }, "", !undo || !me),
-    btn("Turu bitir", () => act({ k: "end" }), "go", !me));
+    btn(D.t("defend"), () => act({ k: "defend", id: u.id }), "", !own),
+    btn(D.t("undo"), () => { G.S = undo.S; sel = undo.sel; undo = null; abil = false; buildUnits(G.S.units); save(); refresh(); }, "", !undo || !me),
+    btn(D.t("endTurn"), () => act({ k: "end" }), "go", !me));
 }
 
 /* ---------- animasyon ---------- */
@@ -193,19 +193,19 @@ async function show(ev, id0) {
   const S = G.S, last = ev.some(e => e.t === "end") && ev.filter(e => e.t === "die").pop();
   for (const e of ev) {
     if (id0 !== run) return; const v = V[e.id], u = e.id !== undefined && S.units[e.id], fly = u && A[u.type].cls === "ucan";
-    if (e.t === "move" && e.under) { v.g.visible = false; smoke(v.g.position, 10, .6, 700); const a = v.g.position.clone(), X = px(e.x), Z = px(e.y), D = Math.hypot(X - a.x, Z - a.z); let l = 0; await tween(300 + D * 190, t => { v.g.position.set(a.x + (X - a.x) * t, 0, a.z + (Z - a.z) * t); if (t - l > .1) { l = t; dust(v.g.position, 5); } }); v.g.position.set(X, 0, Z); smoke(v.g.position, 12, .7, 900); shake(.03); await wait(160); v.g.visible = true; if (v.real) { v.real.once("Spawn"); await wait(700); } }
-    else if (e.t === "move") { if (e.hop) { await v.strk; v.sprint = !!(v.real && v.real.leap); const r0 = v.rot; await go(v, e.x, e.y, .6, 0, v.sprint); v.sprint = false; dust(v.g.position, 10); v.rot = r0; continue; } await go(v, e.x, e.y, fly ? .9 : 0, 0, v.sprint); v.sprint = false; }
-    else if (e.t === "swap" && v.real && NaakFigures.REAL[u.type].trick && !calm) await vanish(v, V[e.to], e);
-    else if (e.t === "swap") await Promise.all([go(v, e.x, e.y, .8, 480), go(V[e.to], e.tx, e.ty, .3, 480)]);
+    if (e.t === "move" && e.under) { Snd && Snd.step(); v.g.visible = false; smoke(v.g.position, 10, .6, 700); const a = v.g.position.clone(), X = px(e.x), Z = px(e.y), D = Math.hypot(X - a.x, Z - a.z); let l = 0; await tween(300 + D * 190, t => { v.g.position.set(a.x + (X - a.x) * t, 0, a.z + (Z - a.z) * t); if (t - l > .1) { l = t; dust(v.g.position, 5); } }); v.g.position.set(X, 0, Z); smoke(v.g.position, 12, .7, 900); shake(.03); await wait(160); v.g.visible = true; if (v.real) { v.real.once("Spawn"); await wait(700); } }
+    else if (e.t === "move") { Snd && Snd.step(); if (e.hop) { await v.strk; v.sprint = !!(v.real && v.real.leap); const r0 = v.rot; await go(v, e.x, e.y, .6, 0, v.sprint); v.sprint = false; dust(v.g.position, 10); v.rot = r0; continue; } await go(v, e.x, e.y, fly ? .9 : 0, 0, v.sprint); v.sprint = false; }
+    else if (e.t === "swap" && v.real && NaakFigures.REAL[u.type].trick && !calm) { Snd && Snd.step(); await vanish(v, V[e.to], e); }
+    else if (e.t === "swap") { Snd && Snd.step(); await Promise.all([go(v, e.x, e.y, .8, 480), go(V[e.to], e.tx, e.ty, .3, 480)]); }
     else if (e.t === "pull") { const a = v.g.position.clone(), X = px(e.x), Z = px(e.y), by = V[id0a(ev)]; if (by) face(v, by.g.position.x, by.g.position.z); if (v.held) { await v.held; v.held = null; } let l = 0; await tween(e.push ? 380 : v.real ? 1000 : 500, t => { const q = e.push ? 1 - (1 - t) ** 2 : ease(t) + Math.sin(t * Math.PI * 6) * .03 * (1 - t); v.g.position.set(a.x + (X - a.x) * q, 0, a.z + (Z - a.z) * q); if (t - l > .2) { l = t; dust(v.g.position, 5); } if (t >= 1) v.g.position.set(X, 0, Z); }); }
     else if (e.t === "dash" && v.real && NaakFigures.REAL[u.type].charge) {
-      face(v, px(e.x), px(e.y)); await go(v, e.x, e.y, 0, 0, true); const T1 = v.foe; shake(.12); v.real.base("Idle"); v.real.once("Toss");
+      Snd && Snd.step(); face(v, px(e.x), px(e.y)); await go(v, e.x, e.y, 0, 0, true); const T1 = v.foe; shake(.12); v.real.base("Idle"); v.real.once("Toss");
       if (T1) { face(v, T1.g.position.x, T1.g.position.z); await wait(190); dust(T1.g.position, 14); claw(T1, 1, 1.57); lift(T1); }
     }
-    else if (e.t === "dash") { await go(v, e.x, e.y, fly ? 1.5 : 0, fly ? 460 : 300); const h = u.type === "maymun" && ev.find(q => (q.t === "hurt" || q.t === "miss") && q.id !== e.id); if (h) await lunge(v, V[h.id]); }
+    else if (e.t === "dash") { Snd && Snd.step(); await go(v, e.x, e.y, fly ? 1.5 : 0, fly ? 460 : 300); const h = u.type === "maymun" && ev.find(q => (q.t === "hurt" || q.t === "miss") && q.id !== e.id); if (h) await lunge(v, V[h.id]); }
     else if (e.t === "attack") await lunge(v, V[e.to]);
     else if (e.t === "ability") {
-      pop(v, e.name, "#ffd980"); const k = A[u.type].kind;
+      Snd && Snd.ability(); pop(v, e.ab ? (u.type === "maymun" ? D.t("copyPrefix") + D.animal(e.ab).ability : D.animal(e.ab).ability) : e.name, "#ffd980"); const k = A[u.type].kind;
       if (k === "copy") { // taklit: önce soytarılık, sonra kopyalanan iş
         const w = e.to != null ? V[e.to] : null; if (w) face(v, w.g.position.x, w.g.position.z); if (v.real) { v.real.once("Roar"); await wait(v.real.len("Roar") * 1000 * .78); } else await wait(300);
         if (ev.some(q => q.t === "hurt" || q.t === "miss")) { if (w && !ev.some(q => q.t === "dash")) await lunge(v, w); else if (!w) { shake(.14); shock(v.g.position); dust(v.g.position, 22); wave(v); await wait(140); } }
@@ -221,28 +221,29 @@ async function show(ev, id0) {
       else if (v.real) { v.real.once("Roar"); await wait(620 * slow); wave(v); await wait(700); } else if (k === "self") await tween(480, t => { v.g.position.y = Math.sin(Math.PI * t) * .35; v.fig.scale.setScalar(1 + Math.sin(Math.PI * t) * .18); }); else await wait(180);
     }
     else if (e.t === "carry") { // pelikan: yutar, uçuşla yeni kareye bırakır
-      const w = V[e.to], X = px(e.x), Z = px(e.y), a = v.g.position.clone(), b = w.g.position.clone(); smoke(b, 10, .6, 700); w.g.visible = false; await wait(250); face(v, X, Z);
+      Snd && Snd.step(); const w = V[e.to], X = px(e.x), Z = px(e.y), a = v.g.position.clone(), b = w.g.position.clone(); smoke(b, 10, .6, 700); w.g.visible = false; await wait(250); face(v, X, Z);
       const o = new T.Sprite(new T.SpriteMaterial({ map: puffTex, color: "#fff4dc", transparent: true, depthWrite: false })); o.scale.setScalar(.5); efx.add(o); await tween(520, t => o.position.set(a.x + (X - a.x) * t, .6 + Math.sin(Math.PI * t) * .7, a.z + (Z - a.z) * t)); efx.remove(o); o.material.dispose();
       w.g.position.set(X, 0, Z); smoke(w.g.position, 12, .7, 900); await wait(120); w.g.visible = true; if (w.real) { w.real.once("Spawn"); await wait(500); }
     }
-    else if (e.t === "defend") { pop(v, "Savunma"); if (v.real) { v.real.base("Guard"); v.real.once("Brace"); const ms = v.real.len("Brace") * 1000; await tween(ms * .62, () => {}); dust(v.g.position, 14); shake(.03); await tween(ms * .3, () => {}); } else await tween(240, t => v.fig.scale.set(1 + .1 * Math.sin(Math.PI * t), 1 - .15 * Math.sin(Math.PI * t), 1 + .1 * Math.sin(Math.PI * t))); }
-    else if (e.t === "miss") { pop(v, "Iskaladı", "#d8f0ff"); if (v.real) { v.real.once("Roar"); dust(v.g.position, 12); } const p = v.g.position.clone(), by = V[e.from], dx = by ? p.z - by.g.position.z : .4, dz = by ? by.g.position.x - p.x : 0, L = Math.hypot(dx, dz) || 1; await tween(720, t => { const w = Math.sin(Math.PI * t) * .32; v.g.position.set(p.x + dx / L * w, 0, p.z + dz / L * w); if (t >= 1) v.g.position.copy(p); }); }
-    else if (e.t === "heal") { if (e.feast && v.real && !v.dead) v.real.once("Roar"); v.hp = e.hp; pop(v, "+" + e.d, "#a9f08a"); }
-    else if (e.t === "status") pop(v, e.text, "#e6d2ff");
+    else if (e.t === "defend") { Snd && Snd.defend(); pop(v, D.t("defendPop")); if (v.real) { v.real.base("Guard"); v.real.once("Brace"); const ms = v.real.len("Brace") * 1000; await tween(ms * .62, () => {}); dust(v.g.position, 14); shake(.03); await tween(ms * .3, () => {}); } else await tween(240, t => v.fig.scale.set(1 + .1 * Math.sin(Math.PI * t), 1 - .15 * Math.sin(Math.PI * t), 1 + .1 * Math.sin(Math.PI * t))); }
+    else if (e.t === "miss") { Snd && Snd.miss(); pop(v, D.t("missPop"), "#d8f0ff"); if (v.real) { v.real.once("Roar"); dust(v.g.position, 12); } const p = v.g.position.clone(), by = V[e.from], dx = by ? p.z - by.g.position.z : .4, dz = by ? by.g.position.x - p.x : 0, L = Math.hypot(dx, dz) || 1; await tween(720, t => { const w = Math.sin(Math.PI * t) * .32; v.g.position.set(p.x + dx / L * w, 0, p.z + dz / L * w); if (t >= 1) v.g.position.copy(p); }); }
+    else if (e.t === "heal") { Snd && Snd.heal(); if (e.feast && v.real && !v.dead) v.real.once("Roar"); v.hp = e.hp; pop(v, "+" + e.d, "#a9f08a"); }
+    else if (e.t === "status") pop(v, D.status(e.text), "#e6d2ff");
     else if (e.t === "hurt") {
       v.hp = e.hp; const final = last && last.id === e.id && e.hp <= 0;
       if (final && !calm) { slow = 2.4; const x = v.g.position.x, z = v.g.position.z, n = view.near; tween(300, t => { view.fx = x * ease(t); view.fz = z * ease(t); view.near = n + (.42 - n) * ease(t); }); }
       pop(v, "−" + e.d, e.why === "poison" ? "#b6f07a" : e.why === "bleed" ? "#ff6a5e" : "#ffb3a6"); v.bar.style.width = 100 * v.hp / u.max + "%";
       const hitBy = e.why === "hit" && e.from !== undefined ? V[e.from] : null;
+      if (Snd) { if (e.why === "poison") Snd.poison(); else if (hitBy && hitBy.real && hitBy.real.bite) Snd.bite(); else Snd.hit(e.d, v.big); }
       if (hitBy) { if (!u.defend) impact(v, v.real ? 1.15 : .9); shake(e.d >= 40 ? .1 : .07); if (slow === 1) { slow = 6; setTimeout(() => { if (slow === 6) slow = 1; }, 110); }
         if (!v.held && !(u.defend && v.real)) { const dx = v.g.position.x - hitBy.g.position.x, dz = v.g.position.z - hitBy.g.position.z, L = Math.hypot(dx, dz) || 1; knock(v, dx / L, dz / L); } }
       if (v.real && e.hp <= 0) { const D = v.real.len("Death") * 1000; v.real.once("Death", 1, true); dieFx(v, (ms, f) => tween(ms, () => {}).then(() => id0 === run && f())); v.dying = tween(D + 350, () => {}); if (final && !calm) tween(420, () => {}).then(() => { if (id0 === run) slow = 1.15; }); }
       if (v.real && e.hp > 0) { if (u.defend && hitBy) { v.real.once("Block"); dust(v.g.position, 10); tween(v.real.len("Block") * 400, () => {}).then(() => { if (id0 !== run || v.dead) return; v.real.bite ? bite(hitBy) : claw(hitBy, 1, .05); shake(.05); knock(hitBy, (hitBy.g.position.x - v.g.position.x) * .6, (hitBy.g.position.z - v.g.position.z) * .6); }); } else { v.real.once("Hit"); if (hitBy) dust(v.g.position, 12); } }
       if (v.held) { await v.held; v.held = null; } else { const x = v.g.position.x; await tween(260, t => { v.g.position.x = x + Math.sin(t * 25) * (v.real ? .02 : .06) * (1 - t); }); v.g.position.x = x; }
     }
-    else if (e.t === "die") { v.dead = true; if (v.real) { await v.dying; if (id0 !== run) return; smoke(v.g.position, 16, .9, 1100); await tween(220, () => {}); } else await tween(520, t => { const k = ease(t); v.fig.rotation.z = k * 1.5; v.g.scale.setScalar(1 - .75 * k); v.g.position.y = -.25 * k; }); v.g.visible = false; }
+    else if (e.t === "die") { Snd && Snd.die(); v.dead = true; if (v.real) { await v.dying; if (id0 !== run) return; smoke(v.g.position, 16, .9, 1100); await tween(220, () => {}); } else await tween(520, t => { const k = ease(t); v.fig.rotation.z = k * 1.5; v.g.scale.setScalar(1 - .75 * k); v.g.position.y = -.25 * k; }); v.g.visible = false; }
     else if (e.t === "turn") {
-      syncLabels(); if (G.mode === "local") { const a = view.side, b = e.owner * Math.PI; await wait(350); await tween(750, t => view.side = a + (b - a) * ease(t)); }
+      syncLabels(); if (e.owner === 0) Snd && Snd.turn(); if (G.mode === "local") { const a = view.side, b = e.owner * Math.PI; await wait(350); await tween(750, t => view.side = a + (b - a) * ease(t)); }
     }
   }
 }
@@ -357,20 +358,20 @@ async function aiTurn() {
 function tap(x, y, uid) {
   if (G.stage === "place") {
     if (!K.inside(x, y) || !(G.who ? y < 2 : y > 5)) return; const P = G.spots[G.who], at = p => P.findIndex(q => q.x === p.x && q.y === p.y);
-    if (!spot) { if (at({ x, y }) >= 0) spot = { x, y }; } else {
+    if (!spot) { if (at({ x, y }) >= 0) { spot = { x, y }; Snd && Snd.tap(); } } else {
       const i = at(spot), j = at({ x, y }), o = G.who * 8; if (j >= 0) P[j] = { ...spot }; P[i] = { x, y }; spot = null;
-      [i, j].forEach(k => k >= 0 && V[o + k].g.position.set(px(P[k].x), 0, px(P[k].y)));
+      [i, j].forEach(k => k >= 0 && V[o + k].g.position.set(px(P[k].x), 0, px(P[k].y))); Snd && Snd.step();
     } return refresh();
   }
-  if (!mine()) { if (G.stage === "play" && uid !== undefined) { sel = uid; refresh(); } return; }
+  if (!mine()) { if (G.stage === "play" && uid !== undefined) { sel = uid; Snd && Snd.tap(); refresh(); } return; }
   const S = G.S, u = sel !== null && S.units[sel], t = uid !== undefined ? S.units[uid] : K.at(S, x, y);
   if (u && K.canUse(S, u)) {
-    if (abil && A[S.last && u.type === "maymun" ? S.last : u.type].kind === "carry") { const op = K.abilityOptions(S, u); if (t && op.some(o => o.unit === t.id)) { carry = t.id; return refresh(); } const o = op.find(o => o.unit === carry && o.x === x && o.y === y); if (o) return act({ k: "ability", id: u.id, to: o.unit, x, y }); abil = false; carry = null; }
+    if (abil && A[S.last && u.type === "maymun" ? S.last : u.type].kind === "carry") { const op = K.abilityOptions(S, u); if (t && op.some(o => o.unit === t.id)) { carry = t.id; Snd && Snd.tap(); return refresh(); } const o = op.find(o => o.unit === carry && o.x === x && o.y === y); if (o) return act({ k: "ability", id: u.id, to: o.unit, x, y }); abil = false; carry = null; }
     if (abil) { const o = K.abilityOptions(S, u).find(o => o.unit !== undefined ? t && o.unit === t.id : o.x === x && o.y === y); if (o) return act({ k: "ability", id: u.id, to: o.unit, x: o.x, y: o.y }); abil = false; }
     if (t && K.attackTargets(S, u).includes(t)) return act({ k: "attack", id: u.id, to: t.id });
     if (!t && K.moves(S, u).some(p => p.x === x && p.y === y)) return act({ k: "move", id: u.id, x, y });
   }
-  sel = t && t.id !== sel ? t.id : null; abil = false; refresh();
+  const next = t && t.id !== sel ? t.id : null; if (next !== null) Snd && Snd.tap(); sel = next; abil = false; refresh();
 }
 
 /* ---------- dokunma ---------- */
@@ -412,12 +413,12 @@ function home() {
 let needId = 0, waiting = 0;
 async function need(types, then, quiet) {
   types = [...new Set(types)]; const id = ++needId, L = types.filter(k => NaakFigures.has(k) && !NaakFigures.isReal(k)), o = $("yuk"), got = {}; $("yuk").hidden = quiet || !L.length;
-  if (L.length) { waiting++; const say = () => { if (id === needId) o.firstElementChild.textContent = `Hayvanlar geliyor ${L.filter(k => NaakFigures.isReal(k)).length}/${L.length}`; }; say(); await Promise.allSettled(L.map(k => NaakFigures.load(k).then(say))); waiting--; if (id !== needId) return; o.hidden = true; }
+  if (L.length) { waiting++; const say = () => { if (id === needId) o.firstElementChild.textContent = D.t("loadingCount", L.filter(k => NaakFigures.isReal(k)).length, L.length); }; say(); await Promise.allSettled(L.map(k => NaakFigures.load(k).then(say))); waiting--; if (id !== needId) return; o.hidden = true; }
   then(); NaakFigures.drop(types);
 }
 function openLook() { if (!NaakFigures.has(openLook.type)) openLook.type = "aslan"; need([openLook.type], showLook); }
 function showLook() { // görsel onay ekranı
-  const ty = openLook.type; openLook.on = 0; stage("look"); $("who2").innerHTML = NaakFigures.list().map(k => `<button data-k="${k}" class="${k === ty ? "on" : ""}" aria-pressed="${k === ty}">${A[k].name}</button>`).join(""); document.querySelector("#clips [data-c=Roar]").textContent = NaakFigures.REAL[ty].roar || "Kükreme"; { const w = $("who2"), b = w.querySelector(".on"); w.scrollLeft = b.offsetLeft - w.clientWidth / 2; } G.S = null; drawMap(Array(64).fill("")); buildUnits([{ type: ty, owner: 1, x: 3.5, y: 3.5, hp: 1, max: 1 }]);
+  const ty = openLook.type; openLook.on = 0; stage("look"); $("who2").innerHTML = NaakFigures.list().map(k => `<button data-k="${k}" class="${k === ty ? "on" : ""}" aria-pressed="${k === ty}">${D.animal(k).name}</button>`).join(""); document.querySelector("#clips [data-c=Roar]").textContent = D.roar(ty); { const w = $("who2"), b = w.querySelector(".on"); w.scrollLeft = b.offsetLeft - w.clientWidth / 2; } G.S = null; drawMap(Array(64).fill("")); buildUnits([{ type: ty, owner: 1, x: 3.5, y: 3.5, hp: 1, max: 1 }]);
   const wide = innerWidth > innerHeight; view.side = 0; view.yaw = .75; view.pitch = .2; view.zoom = 1; view.fy = .3; fit(); base = (wide ? 3.9 : 5.6) * (ty === "goril" ? 1.45 : 1); openLook.on = 1; V[0].real && appear(V[0]);
 }
 $("who2").onclick = e => { const k = e.target.dataset.k; if (k && k !== openLook.type) { openLook.type = k; openLook(); } };
@@ -446,13 +447,13 @@ $("lookb").onclick = openLook; $("lookx").onclick = home;
 function levels() { $("lvl").querySelectorAll("button").forEach(b => { b.className = b.dataset.l === G.level ? "on" : ""; b.setAttribute("aria-pressed", b.dataset.l === G.level); }); }
 function openPick(who) {
   stage("pick"); G.who = who; $("pick").style.setProperty("--who", COL[who]); $("pick").scrollTop = 0;
-  $("ptitle").textContent = G.mode === "ai" ? "Takımını seç" : name(who) + " takımı seçiyor"; roster();
+  $("ptitle").textContent = G.mode === "ai" ? D.t("pickTitleAi") : D.t("pickTitleLocal", name(who)); roster();
 }
 function roster() {
   const t = G.teams[G.who], n = c => t.filter(k => A[k].cls === c).length, sum = K.cost(t), full = k => t.length >= 8 || n(A[k].cls) >= 3 || sum + A[k].puan + 2 * (7 - t.length) > K.BUDGET;
-  $("roster").innerHTML = Object.keys(C).map(c => `<div class="cls"><h3>${C[c].name}</h3><p>${C[c].move} kare yürür</p><div class="cards">` +
-    Object.keys(A).filter(k => A[k].cls === c).map(k => `<button class="card" id="c-${k}" data-k="${k}" aria-pressed="${t.includes(k)}" ${!t.includes(k) && full(k) ? "disabled" : ""}><img alt="" src="${thumbs[k]}"><span><b>${A[k].name} <u>${A[k].puan} puan</u></b><span class="st">Can ${A[k].hp}, ${stat(k)}</span><em>${A[k].ability}:</em> ${A[k].desc}</span></button>`).join("") + "</div></div>").join("");
-  $("pcount").textContent = `${t.length}/8, ${sum}/${K.BUDGET} puan`; $("pnext").disabled = !K.validTeam(t); $("pnext").textContent = G.mode === "local" && !G.who ? "Sıradaki" : "Devam";
+  $("roster").innerHTML = Object.keys(C).map(c => `<div class="cls"><h3>${D.cls(c)}</h3><p>${D.t("moves", C[c].move)}</p><div class="cards">` +
+    Object.keys(A).filter(k => A[k].cls === c).map(k => { const ak = D.animal(k); return `<button class="card" id="c-${k}" data-k="${k}" aria-pressed="${t.includes(k)}" ${!t.includes(k) && full(k) ? "disabled" : ""}><img alt="" src="${thumbs[k]}"><span><b>${ak.name} <u>${D.t("pts", ak.puan)}</u></b><span class="st">${D.t("hpLabel", ak.hp)}, ${stat(k)}</span><em>${ak.ability}:</em> ${ak.desc}</span></button>`; }).join("") + "</div></div>").join("");
+  $("pcount").textContent = D.t("pcount", t.length, sum, K.BUDGET); $("pnext").disabled = !K.validTeam(t); $("pnext").textContent = G.mode === "local" && !G.who ? D.t("pnextLocal") : D.t("pnext");
 }
 $("roster").onclick = e => { const b = e.target.closest(".card"); if (!b) return; const t = G.teams[G.who], i = t.indexOf(b.dataset.k); i >= 0 ? t.splice(i, 1) : t.push(b.dataset.k); roster(); $(b.id).focus({ preventScroll: true }); };
 $("prand").onclick = () => { G.teams[G.who] = K.randomTeam(Math.random); roster(); };
@@ -473,16 +474,42 @@ function begin(S) {
 function finish() {
   const S = G.S, w = S.winner; refresh();
   setTimeout(() => { slow = 1; if (G.S !== S) return;
-    $("etitle").textContent = w < 0 ? "Berabere" : G.mode === "ai" ? (w ? "Bilgisayar kazandı" : "Kazandın") : name(w) + " kazandı";
-    $("etext").textContent = `${G.mode === "ai" && w === 1 && /yenildi/.test(S.reason) ? "Tüm hayvanların yenildi." : S.reason} Tur ${S.round}. Ayakta kalan: ${name(0)} ${S.units.filter(u => !u.owner && u.hp > 0).length}, ${name(1)} ${S.units.filter(u => u.owner && u.hp > 0).length}.`; $("end").hidden = false; $("again").focus(); }, 700);
+    if (Snd) { if (w === 0) Snd.win(); else if (w === 1) Snd.lose(); else Snd.turn(); }
+    $("etitle").textContent = w < 0 ? D.t("draw") : G.mode === "ai" ? (w ? D.t("aiWon") : D.t("youWon")) : D.t("sideWon", name(w));
+    $("etext").textContent = D.t("endSummary", D.endReason(S.reason, G.mode === "ai" && w === 1), S.round, name(0), S.units.filter(u => !u.owner && u.hp > 0).length, name(1), S.units.filter(u => u.owner && u.hp > 0).length); $("end").hidden = false; $("again").focus(); }, 700);
+}
+function syncSound() {
+  const on = !Snd || Snd.on();
+  const m = $("msnd"), h = $("hsnd");
+  if (m) { m.textContent = D.t(on ? "soundOn" : "soundOff"); m.className = on ? "on" : ""; m.setAttribute("aria-pressed", on); m.setAttribute("aria-label", D.t("soundAria")); }
+  if (h) {
+    h.setAttribute("aria-pressed", on); h.setAttribute("aria-label", D.t("soundAria"));
+    h.querySelectorAll(".son").forEach(e => e.toggleAttribute("hidden", !on));
+    h.querySelectorAll(".soff").forEach(e => e.toggleAttribute("hidden", on));
+  }
 }
 $("vsai").onclick = () => { G.mode = "ai"; openPick(0); };
 $("lvl").onclick = e => { if (e.target.dataset.l) { G.level = e.target.dataset.l; levels(); } };
+$("lang").onclick = e => { const l = e.target.dataset.lang; if (!l || l === D.lang()) return; D.set(l); renderKey(); levels(); syncSound(); if (G.stage === "pick") openPick(G.who); else if (G.stage === "look") showLook(); else if (G.stage === "play" || G.stage === "place") refresh(); };
+$("msnd").onclick = $("hsnd").onclick = () => { Snd && Snd.toggle(); syncSound(); };
+document.addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled && b.id !== "msnd" && b.id !== "hsnd") Snd && Snd.tap(); });
 $("resume").onclick = () => restore(load());
 $("quit").onclick = home; $("ehome").onclick = home; $("newt").onclick = () => openPick(0); $("again").onclick = prepare;
 $("how").onclick = $("hhow").onclick = () => { $("help").hidden = false; $("hclose").focus(); }; $("hclose").onclick = () => $("help").hidden = true;
-addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("help").hidden) $("help").hidden = true; else if (G.stage === "play") { sel = null; abil = false; refresh(); } } });
-$("key").innerHTML = Object.values(PIP).map(p => `<span><i style="background:${p[0]};box-shadow:0 0 0 1px #0005"></i>${p[1]}</span>`).join("");
+function openLegal(kind) {
+  const isPriv = kind === "privacy";
+  $("ltitle").textContent = D.t(isPriv ? "privacy" : "support");
+  const lines = D.t(isPriv ? "privacyBody" : "supportBody");
+  $("lbody").innerHTML = lines.map(s => `<p>${s}</p>`).join("") + `<p><strong>${D.t("contactLabel")}</strong> <a href="mailto:angorian06@gmail.com">angorian06@gmail.com</a></p>`;
+  $("legal").hidden = false; $("lclose").focus(); Snd && Snd.tap();
+}
+$("bpriv").onclick = e => { e.preventDefault(); openLegal("privacy"); };
+$("bsup").onclick = e => { e.preventDefault(); openLegal("support"); };
+$("lclose").onclick = () => { $("legal").hidden = true; };
+$("legal").onclick = e => { if (e.target === $("legal")) $("legal").hidden = true; };
+addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("legal").hidden) $("legal").hidden = true; else if (!$("help").hidden) $("help").hidden = true; else if (G.stage === "play") { sel = null; abil = false; refresh(); } } });
+function renderKey() { $("key").innerHTML = Object.entries(PIP).map(([k, p]) => `<span><i style="background:${p[0]};box-shadow:0 0 0 1px #0005"></i>${D.pip(k, p[1])}</span>`).join(""); }
+D.applyDom(); renderKey(); syncSound();
 
 /* ---------- kayıt ---------- */
 const pack = () => ({ mode: G.mode, level: G.level, teams: G.teams, map: G.map, S: G.stage === "play" ? G.S : null });

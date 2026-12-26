@@ -46,6 +46,11 @@ button:disabled{opacity:.48;filter:saturate(.65);cursor:default}button:focus-vis
 @media(min-width:860px) and (min-aspect-ratio:11/10){#home{align-items:flex-start;text-align:left;justify-content:center;gap:34px;padding-left:max(5vw,24px);background:linear-gradient(90deg,#1b1430e6,#1b143099 34%,#1b143000 56%)}#home .menu{width:360px}#home p{max-width:360px}}
 .menu{display:grid;gap:12px;width:min(440px,100%)}.menu button{min-height:54px;font-size:20px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.seg.two{grid-template-columns:1fr 1fr}.seg button{min-height:46px;font-size:17px}
+.legal{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:2px;font-size:14px;font-weight:700}
+.legal a{color:#f4ebd6cc;text-decoration:underline;text-underline-offset:3px;padding:6px 4px;text-shadow:0 1px 3px #000b}
+.legal a:hover,.legal a:focus-visible{color:#fff}
+.legal span{color:#f4ebd677}
+@media(max-width:420px){.seg button{padding:8px 6px;font-size:15px;white-space:nowrap}}
 </style>
 <div id="yuk" role="status" hidden><b>Hayvanlar geliyor</b></div>
 <section id="home" class="scr">
@@ -56,6 +61,8 @@ button:disabled{opacity:.48;filter:saturate(.65);cursor:default}button:focus-vis
     <div class="seg" id="lvl" role="group" aria-label="Zorluk"><button data-l="kolay">Kolay</button><button data-l="orta">Orta</button><button data-l="zor">Zor</button></div>
     <button id="lookb">Hayvanları yakından incele</button>
     <button id="how">Nasıl oynanır</button>
+    <div class="seg" id="lang" role="group" aria-label="Dil"><button data-lang="tr">Türkçe</button><button data-lang="en">English</button><button id="msnd" type="button" aria-pressed="true">Ses Açık</button></div>
+    <div class="legal"><a href="#privacy" id="bpriv">Gizlilik Politikası</a><span aria-hidden="true">·</span><a href="#support" id="bsup">Destek</a></div>
   </div>
 </section>
 
@@ -77,7 +84,7 @@ button:disabled{opacity:.48;filter:saturate(.65);cursor:default}button:focus-vis
 @media(max-width:620px){.cards{grid-template-columns:minmax(0,1fr)}.card{grid-template-columns:88px minmax(0,1fr)}.card img{width:88px;height:88px}.foot{gap:8px;flex-wrap:nowrap}.foot .num{font-size:18px}.foot button{padding:8px 12px;font-size:16px}}
 </style>
 <section id="pick" class="scr" hidden>
-  <div class="in"><h2 id="ptitle"></h2><p>8 hayvan seç, toplam en fazla 24 puan. Aynı sınıftan en fazla 3 tane olabilir.</p><div id="roster"></div></div>
+  <div class="in"><h2 id="ptitle"></h2><p id="psub">8 hayvan seç, toplam en fazla 24 puan. Aynı sınıftan en fazla 3 tane olabilir.</p><div id="roster"></div></div>
   <div class="foot"><span class="num" id="pcount"></span><button id="pback">Geri</button><button id="prand">Rastgele</button><button id="pnext" class="go">Devam</button></div>
 </section>
 
@@ -101,10 +108,11 @@ button:disabled{opacity:.48;filter:saturate(.65);cursor:default}button:focus-vis
 .pre.k{background:#111}
 .pop{position:absolute;left:0;top:0;font:800 24px/1 "Baloo 2",sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;white-space:nowrap}
 @media(min-width:900px) and (min-aspect-ratio:11/10){#panel{width:min(1080px,calc(100% - 20px));display:flex;gap:16px;align-items:center;padding:10px 12px}#info{flex:1;min-width:0;min-height:60px;grid-template-columns:60px minmax(0,1fr)}#info img{width:60px;height:60px}#acts{width:520px;margin:0;flex:none}}
-@media(max-width:520px){.lab{width:32px;margin-left:-16px}.pre{font-size:14px;padding:4px 5px 2px}#acts button{font-size:15px;min-height:48px}.pips i{width:7px;height:7px;border-width:1px}.pop{font-size:20px}#info{grid-template-columns:60px minmax(0,1fr)}#info img{width:60px;height:60px}}
+@media(max-width:520px){.lab{width:32px;margin-left:-16px}.pre{font-size:14px;padding:4px 5px 2px}#acts button{font-size:15px;min-height:48px}.pips i{width:7px;height:7px;border-width:1px}.pop{font-size:20px}#info{grid-template-columns:60px minmax(0,1fr)}#info img{width:60px;height:60px}#top{gap:6px}#top button{padding:8px 12px;font-size:15px}#top button.ico{padding:8px 10px}#who{padding:6px 10px;font-size:16px}#who small{font-size:12px}}
+.topr{display:flex;gap:6px;align-items:center}button.ico{min-width:46px;padding:8px 11px;display:inline-flex;align-items:center;justify-content:center}button.ico svg{display:block}
 </style>
 <section id="hud" hidden>
-  <div id="top"><button id="quit">Menü</button><div id="who" aria-live="polite"></div><button id="hhow" aria-label="Nasıl oynanır">Kurallar</button></div>
+  <div id="top"><button id="quit">Menü</button><div id="who" aria-live="polite"></div><div class="topr"><button id="hsnd" class="ico" type="button" aria-label="Ses efektlerini aç veya kapat" aria-pressed="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path class="son" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="son" d="M18.8 5.8a9 9 0 0 1 0 12.4"/><path class="soff" d="M22 9l-6 6M16 9l6 6" hidden/></svg></button><button id="hhow" aria-label="Nasıl oynanır">Kurallar</button></div></div>
   <div id="panel"><div id="info"></div><div id="acts"></div></div>
 </section>
 
@@ -117,7 +125,7 @@ button:disabled{opacity:.48;filter:saturate(.65);cursor:default}button:focus-vis
 <style>
 .dlg{position:fixed;inset:0;background:#0c241fb8;display:grid;place-items:center;padding:16px;overflow:auto}
 .box{background:var(--paper);border-radius:20px;padding:22px;width:min(600px,100%)}.box h2{font-size:34px;line-height:1.05;margin-bottom:8px}
-.box ul{margin:0 0 16px;padding-left:20px}.box li{margin:5px 0}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.box ul{margin:0 0 16px;padding-left:20px}.box li{margin:5px 0}.box p+p{margin-top:10px}.box a{color:var(--moss);font-weight:800}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .beat{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 4px}.beat b{font-family:"Baloo 2",sans-serif}
 .key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
 @media (min-width:640px){#clips{grid-template-columns:repeat(5,1fr);width:min(860px,94vw)}}
@@ -125,7 +133,7 @@ button:disabled{opacity:.48;filter:saturate(.65);cursor:default}button:focus-vis
 #who2{flex-flow:row wrap;left:12px;right:12px;gap:6px;max-height:138px}#who2 button{font-size:14px;min-height:40px;padding:6px 12px;border-radius:11px}#who2 button::after{inset:2px;border-radius:8px}
 </style>
 <div id="help" class="dlg" role="dialog" aria-modal="true" aria-labelledby="hh" hidden><div class="box"><h2 id="hh">Nasıl oynanır</h2>
-<ul><li>Her turda 2 farklı hayvan oynatırsın. Başlayan taraf ilk turda 1 hayvan oynatır.</li>
+<ul id="hlist"><li>Her turda 2 farklı hayvan oynatırsın. Başlayan taraf ilk turda 1 hayvan oynatır.</li>
 <li>Her hayvan önce yürür, sonra saldırır, yeteneğini kullanır ya da savunur. Saldırı bitişik kareye yapılır.</li>
 <li>Hasar eşleşmeye göre değişir: ağırlık, silah, deri, çeviklik ve doğadaki av ilişkisi sayılır. Hayvanını seçince rakiplere vereceğin hasar ve nedeni görünür.</li>
 <li>Savunan hayvan, sırası yeniden gelene kadar hasarın %20 ile %80 arasını keser. Kalın derili olan çok, küçük olan az keser.</li>
@@ -135,6 +143,7 @@ button:disabled{opacity:.48;filter:saturate(.65);cursor:default}button:focus-vis
 <li>Tahtayı sürükleyerek döndür, iki parmakla veya tekerlekle yakınlaştır.</li></ul>
 <div class="key" id="key"></div>
 <div class="row"><button id="hclose" class="go">Tamam</button></div></div></div>
+<div id="legal" class="dlg" role="dialog" aria-modal="true" aria-labelledby="ltitle" hidden><div class="box"><h2 id="ltitle"></h2><div id="lbody"></div><div class="row"><button id="lclose" class="go">Tamam</button></div></div></div>
 <div id="end" class="dlg" role="dialog" aria-modal="true" aria-labelledby="etitle" hidden><div class="box"><h2 id="etitle"></h2><p id="etext"></p><div class="row"><button id="again" class="go">Aynı takımlarla yeniden</button><button id="newt">Yeni takım seç</button><button id="ehome">Ana menü</button></div></div></div>
 
 <script>window.createImageBitmap=undefined/* dokular her iOS sürümünde aynı yoldan yüklensin */</script>
@@ -142,6 +151,8 @@ button:disabled{opacity:.48;filter:saturate(.65);cursor:default}button:focus-vis
 <script src="lib/GLTFLoader.js"></script>
 <script src="lib/meshopt_decoder.js"></script>
 <script src="lib/SkeletonUtils.js"></script>
+<script src="dil.js"></script>
+<script src="ses.js"></script>
 <script src="matris.js"></script>
 <script src="engine.js"></script>
 <script src="ai.js"></script>
