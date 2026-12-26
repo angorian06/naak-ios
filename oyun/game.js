@@ -591,7 +591,7 @@ function openLegal(kind) {
   const isPriv = kind === "privacy";
   $("ltitle").textContent = D.t(isPriv ? "privacy" : "support");
   const lines = D.t(isPriv ? "privacyBody" : "supportBody");
-  $("lbody").innerHTML = lines.map(s => `<p>${s}</p>`).join("") + `<p><strong>${D.t("contactLabel")}</strong> <a href="mailto:angorian06@gmail.com">angorian06@gmail.com</a></p>`;
+  $("lbody").innerHTML = lines.map(s => `<p>${s}</p>`).join("") + `<p><strong>${D.t("contactLabel")}</strong> <a href="mailto:parfumaxapp@gmail.com">parfumaxapp@gmail.com</a></p>`;
   $("legal").hidden = false; $("lclose").focus(); Snd && Snd.tap();
 }
 $("bpriv").onclick = e => { e.preventDefault(); openLegal("privacy"); };
