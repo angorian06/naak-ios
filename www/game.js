@@ -476,7 +476,7 @@ function finish() {
     $("etitle").textContent = w < 0 ? "Berabere" : G.mode === "ai" ? (w ? "Bilgisayar kazandı" : "Kazandın") : name(w) + " kazandı";
     $("etext").textContent = `${G.mode === "ai" && w === 1 && /yenildi/.test(S.reason) ? "Tüm hayvanların yenildi." : S.reason} Tur ${S.round}. Ayakta kalan: ${name(0)} ${S.units.filter(u => !u.owner && u.hp > 0).length}, ${name(1)} ${S.units.filter(u => u.owner && u.hp > 0).length}.`; $("end").hidden = false; $("again").focus(); }, 700);
 }
-$("vsai").onclick = () => { G.mode = "ai"; openPick(0); }; $("vs2").onclick = () => { G.mode = "local"; openPick(0); };
+$("vsai").onclick = () => { G.mode = "ai"; openPick(0); };
 $("lvl").onclick = e => { if (e.target.dataset.l) { G.level = e.target.dataset.l; levels(); } };
 $("resume").onclick = () => restore(load());
 $("quit").onclick = home; $("ehome").onclick = home; $("newt").onclick = () => openPick(0); $("again").onclick = prepare;

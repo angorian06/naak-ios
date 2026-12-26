@@ -376,7 +376,7 @@
       const op = abilityOptions(S, u).find(o => o.unit !== undefined ? o.unit === a.to && (o.x === undefined || o.x === a.x && o.y === a.y) : o.x !== undefined ? o.x === a.x && o.y === a.y : true);
       if (!op) return null;
       const t = op.unit !== undefined ? get(S, op.unit) : null, kind = kindOf(S, u), T = acts(S, u);
-      ev.push({ t: "ability", id: u.id, to: t ? t.id : null, name: u.type === "maymun" ? "Taklit: " + ANIMALS[T].ability : ANIMALS[T].ability });
+      ev.push({ t: "ability", id: u.id, to: t ? t.id : null, ab: T, name: u.type === "maymun" ? "Taklit: " + ANIMALS[T].ability : ANIMALS[T].ability });
       if (u.type !== "maymun") S.last = u.type;
       u.cd = ANIMALS[u.type].cd + 1;
       if (kind === "tile" || kind === "ally" || kind === "carry") u.moved = true; else if (kind !== "free") u.acted = true;
